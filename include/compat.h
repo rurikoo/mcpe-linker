@@ -1,5 +1,13 @@
 #include <android/versioning.h>
+#include <limits.h>
 #include <string.h>
+#if defined(__cplusplus) && !defined(__clang__)
+#include <atomic>
+#ifndef _Atomic
+#define _Atomic(T) std::atomic<T>
+#endif
+using std::atomic_int;
+#endif
 #define PAGE_SIZE 4096
 #define PAGE_MASK (~(PAGE_SIZE - 1))
 #if !defined(__APPLE__) && !defined(__FreeBSD__)
@@ -18,16 +26,20 @@
 #define gettid() 0
 #endif
 #endif
+#ifndef HAVE_STRLCPY
 extern
 #ifdef __cplusplus
 "C"
 #endif
 size_t strlcpy(char *dst, const char *src, size_t dsize);
+#endif
+#ifndef HAVE_STRLCAT
 extern
 #ifdef __cplusplus
 "C"
 #endif
 size_t strlcat(char *dst, const char *src, size_t dsize);
+#endif
 
 #else /* APPLE || FreeBSD */
 #define gettid() 0
@@ -52,20 +64,23 @@ void __loader_assert(const char* file, int line, const char* msg);
 #  define mmap64 mmap
 #  define pread64 pread
 #ifdef __FreeBSD__
-#define PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP PTHREAD_MUTEX_INITIALIZER
 #define MAP_NORESERVE 0
 #define DEF_WEAK(a)
 #else
 #define __LIBC_HIDDEN__
-#define PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP PTHREAD_RECURSIVE_MUTEX_INITIALIZER
 // macos-14 arm64 VM of GitHub error marks them as non existent
 #define	__predict_true(exp)	__builtin_expect((exp) != 0, 1)
 #define	__predict_false(exp)	__builtin_expect((exp) != 0, 0)
 #endif
-#include <libgen.h>
-#ifndef basename
-#define basename(name) basename((char*)name)
+// Non-mutating, thread-safe basename matching GNU/Bionic semantics.
+static inline const char* __mcpe_linker_basename(const char* path) {
+    const char* slash = strrchr(path, '/');
+    return slash ? slash + 1 : path;
+}
+#ifdef basename
+#undef basename
 #endif
+#define basename(name) __mcpe_linker_basename(name)
 // Returns the address of the page containing address 'x'.
 #define PAGE_START(x) ((x) & PAGE_MASK)
 

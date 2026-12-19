@@ -16,7 +16,7 @@
 #ifdef __APPLE__
 typedef off_t off64_t;
 #endif
-#include "../bionic/libc/include/android/dlext.h"
+#include <mcpelauncher/dlext.h>
 
 extern "C" {
     void* __loader_dlopen(const char* filename, int flags, const void* caller_addr);
