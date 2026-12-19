@@ -1,6 +1,6 @@
 [submodule "bionic"]
 	path = bionic
-	url = https://github.com/minecraft-linux/android_bionic
+	url = git@github.com:rurikoo/android_bionic.git
 [submodule "core"]
 	path = core
-	url = https://github.com/minecraft-linux/android_core
+	url = git@github.com:rurikoo/android_core.git
