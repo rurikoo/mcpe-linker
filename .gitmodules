@@ -1,6 +1,6 @@
 [submodule "bionic"]
 	path = bionic
-	url = git@github.com:rurikoo/android_bionic.git
+	url = https://github.com/rurikoo/android_bionic.git
 [submodule "core"]
 	path = core
-	url = git@github.com:rurikoo/android_core.git
+	url = https://github.com/rurikoo/android_core.git
